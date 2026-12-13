@@ -1,7 +1,7 @@
-const V='cave-v1';
+const V='whisky-v2';
 const CORE=["./", "index.html", "manifest.webmanifest", "seed.json", "icon-180.png", "icon-192.png", "icon-512.png", "ocr/tesseract.min.js", "photos/aerstone-sea-cask-10.jpg", "photos/akashi-blended.jpg", "photos/akashi-pure-malt.jpg", "photos/akashi-sherry.jpg", "photos/bellevoye-bleu.jpg", "photos/bercloux.jpg", "photos/bowmore-legend.jpg", "photos/caol-ila-12.jpg", "photos/cardhu-gold-reserve.jpg", "photos/chivas-12.jpg", "photos/deanston-virgin-oak.jpg", "photos/fondaudege-heritage.jpg", "photos/glen-turner-triple-cask.jpg", "photos/glenmorangie-lasanta-12.jpg", "photos/glenmorangie-triple-cask.jpg", "photos/hatozaki-double-cask.jpg", "photos/hojin.jpg", "photos/hwayo.jpg", "photos/kasei.jpg", "photos/knockando-12.jpg", "photos/lascaw-17.jpg", "photos/muteki.jpg", "photos/talisker-skye.jpg", "photos/the-deacon.jpg", "photos/togouchi-beer-cask.jpg", "photos/togouchi-premium.jpg", "photos/toki.jpg", "photos/tresor-legendaire.jpg", "photos/west-cork-port.jpg", "photos/whisky-normandie-single-cask.jpg", "photos/yushan.jpg"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&(x.startsWith('whisky-')||x.startsWith('cave-'))).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
   const isPage=r.mode==='navigate'||/\/(index\.html)?$/.test(new URL(r.url).pathname);

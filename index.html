@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ma cave</title>
+<title>Whisky</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ma cave">
+<meta name="apple-mobile-web-app-title" content="Whisky">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#b5620b">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -84,7 +84,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>Ma cave</h1><div id="stats"></div><button id="menu" aria-label="Sauvegarde et réglages">⋯</button></div></header>
+<header><div class="in"><h1>Whisky</h1><div id="stats"></div><button id="menu" aria-label="Sauvegarde et réglages">⋯</button></div></header>
 <div class="bar"><div class="in">
   <div class="qw"><input id="q" type="search" placeholder="Chercher une bouteille…" autocomplete="off" aria-label="Chercher"><button id="clr" aria-label="Effacer">×</button></div>
   <button id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photographier une bouteille</button>
@@ -133,7 +133,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 
 // ---------- stockage local (IndexedDB)
 const idb=(()=>{let p;
-  const open=()=>p??=new Promise((res,rej)=>{const r=indexedDB.open('cave',1);r.onupgradeneeded=()=>{r.result.createObjectStore('b',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const open=()=>p??=new Promise((res,rej)=>{const r=indexedDB.open('whisky',1);r.onupgradeneeded=()=>{r.result.createObjectStore('b',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
   const tx=async(s,m,f)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
   return{all:()=>tx('b','readonly',s=>s.getAll()),put:o=>tx('b','readwrite',s=>s.put(o)),putAll:a=>tx('b','readwrite',s=>{a.forEach(o=>s.put(o))}),del:id=>tx('b','readwrite',s=>s.delete(id)),clear:()=>tx('b','readwrite',s=>s.clear()),get:k=>tx('kv','readonly',s=>s.get(k)),set:(k,v)=>tx('kv','readwrite',s=>s.put(v,k))};
 })();
@@ -297,17 +297,17 @@ const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result
 async function exportAll(){
   $('#mmsg').textContent='Préparation…';
   const out=[];for(const it of items){const o={...it};delete o.sig;if(it.blob instanceof Blob)o.blob=await toData(it.blob);out.push(o)}
-  const file=new File([JSON.stringify({app:'ma-cave',v:1,date:today(),items:out})],`ma-cave-${today()}.json`,{type:'application/json'});
-  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Ma cave'});$('#mmsg').textContent='Sauvegarde partagée.';return}}catch(e){if(e.name==='AbortError'){$('#mmsg').textContent='';return}}
+  const file=new File([JSON.stringify({app:'whisky',v:1,date:today(),items:out})],`whisky-${today()}.json`,{type:'application/json'});
+  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Whisky'});$('#mmsg').textContent='Sauvegarde partagée.';return}}catch(e){if(e.name==='AbortError'){$('#mmsg').textContent='';return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();$('#mmsg').textContent='Sauvegarde téléchargée.';
 }
 let impArm=null;
 async function importFile(f){
-  try{const j=JSON.parse(await f.text());if(j.app!=='ma-cave'||!Array.isArray(j.items))throw 0;
+  try{const j=JSON.parse(await f.text());if(!['whisky','ma-cave'].includes(j.app)||!Array.isArray(j.items))throw 0;
     if(impArm!==f){impArm=f;$('#mmsg').innerHTML=`${j.items.length} bouteilles dans la sauvegarde du ${esc(j.date)}. Elles <b>remplaceront</b> la liste actuelle. <button class="btn" id="impok">Confirmer</button>`;return}
     const list=[];for(const o of j.items){const it={...o};if(typeof it.blob==='string'&&it.blob.startsWith('data:image/'))it.blob=await (await fetch(it.blob)).blob();else delete it.blob;list.push(it)}
     await idb.clear();await idb.putAll(list);impArm=null;$('#mmsg').textContent='Sauvegarde restaurée.';await load();
-  }catch(e){$('#mmsg').textContent='Ce fichier n\'est pas une sauvegarde de Ma cave.'}
+  }catch(e){$('#mmsg').textContent='Ce fichier n\'est pas une sauvegarde Whisky.'}
 }
 
 // ---------- événements
