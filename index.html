@@ -146,12 +146,12 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <h3 id="m-t">Sauvegarde</h3>
   <p>Ta cave (whisky et vin) est enregistrée uniquement sur cet iPhone. Fais une sauvegarde de temps en temps (dans Fichiers / iCloud Drive) : elle permet de tout retrouver sur un nouveau téléphone.</p>
   <button class="btn" id="exp">Exporter une sauvegarde</button>
-  <button class="btn" id="imp">Restaurer une sauvegarde…</button><input id="impf" type="file" accept="application/json,.json" hidden>
+  <button class="btn" id="imp">Importer un fichier (ajout de Claude ou sauvegarde)…</button><input id="impf" type="file" accept="application/json,.json" hidden>
   <div id="mmsg"></div>
   <p id="ocrst"></p>
   <h3 style="margin-top:18px">Remplissage automatique (IA)</h3>
-  <p>Avec ta clé API Claude, chaque photo remplit toute la fiche : nom, pays, région ou appellation, type ou couleur, millésime, détails et notes de dégustation. La clé reste uniquement sur cet iPhone. Sans clé, l'appli lit seulement le texte de l'étiquette.</p>
-  <input id="apikey" type="password" autocomplete="off" placeholder="sk-ant-…" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px">
+  <p>Avec une clé API (Claude « sk-ant-… » ou Google Gemini « AQ.… »), chaque photo remplit toute la fiche : nom, pays, région ou appellation, type ou couleur, millésime, détails et notes de dégustation. La clé reste uniquement sur cet iPhone. Sans clé, l'appli lit seulement le texte de l'étiquette.</p>
+  <input id="apikey" type="password" autocomplete="off" placeholder="Clé API (sk-ant-… ou AQ.…)" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px">
   <button class="btn" id="keySave">Enregistrer et tester la clé</button>
   <button class="btn" id="keyDel">Supprimer la clé</button>
   <div id="keyMsg" style="font-size:14px;margin-top:8px"></div>
@@ -283,7 +283,22 @@ function ocrScore(it,words,joined){
   return{score:sc.reduce((s,v,i)=>s+v*w[i],0)/tot,brand};
 }
 
-const MODEL='claude-haiku-5-5';
+const MODEL='claude-haiku-5-5',GMODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-latest'];
+const isClaude=k=>/^sk-ant-/.test(k);
+async function callGemini(key,img,text,max=1200,ms=40000){
+  let last;for(const m of GMODELS){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
+    try{const parts=[];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});parts.push({text});
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:max,temperature:0.2}})});
+      if(r.status===404){last=Object.assign(new Error('http'),{status:404});continue}
+      if(!r.ok){const e=new Error('http');e.status=r.status;throw e}
+      const j=await r.json();return ((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+    finally{clearTimeout(t)}}
+  throw last||new Error('model');
+}
+async function callAI(key,img,text,max){
+  if(isClaude(key))return callClaude(key,(img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img}}]:[]).concat([{type:'text',text}]),max);
+  return callGemini(key,img,text,max);
+}
 async function callClaude(key,content,max=900,ms=40000){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
   try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:max,messages:[{role:'user',content}]})});
@@ -300,7 +315,7 @@ Cave existante : ${JSON.stringify(list)}
 Réponds UNIQUEMENT avec un objet JSON :
 {"cat":"whisky ou vin","name":"nom commercial complet (whisky : marque + version/âge ; vin : château/domaine + cuvée)","country":"pays en français","region":"whisky : région ou distillerie ; vin : appellation","kind":"whisky : Single malt, Blended, Blended malt, Pure malt, Single grain, Bourbon… ; vin : vide","color":"vin : Rouge, Blanc, Rosé ou Bulles ; whisky : vide","vintage":"millésime à 4 chiffres ou vide","drink":"vin : année jusqu'à laquelle le boire (estimation) ou vide","details":"âge, fûts, degré, contenance, cépages lus ou connus","notes":"notes de dégustation officielles du producteur si tu les connais, sinon profil typique ; 1 à 2 phrases en français","notes_source":"producteur ou typique","same":["ids de la cave : exactement la même référence (vin : même cuvée ET même millésime)"],"similar":["ids : même marque/domaine mais autre version ou autre millésime"]}
 N'invente rien d'illisible ou d'inconnu : laisse "" dans ce cas.`;
-  const t=await callClaude(key,[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:prompt}]);
+  const t=await callAI(key,data,prompt,1200);
   const m=t.match(/\{[\s\S]*\}/);if(!m)return null;
   const r=JSON.parse(m[0]);const S=x=>typeof x==='string'?x.trim().slice(0,400):'';
   const o={cat:r.cat==='vin'?'vin':'whisky',name:S(r.name),country:S(r.country),region:S(r.region),kind:S(r.kind),color:['Rouge','Blanc','Rosé','Bulles'].includes(r.color)?r.color:'',vintage:S(r.vintage).replace(/\D/g,'').slice(0,4),drink:S(r.drink).replace(/\D/g,'').slice(0,4),details:S(r.details),notes:S(r.notes)};
@@ -408,7 +423,16 @@ async function exportAll(){
 }
 let impArm=null;
 async function importFile(f){
-  try{const j=JSON.parse(await f.text());if(!['whisky','ma-cave'].includes(j.app)||!Array.isArray(j.items))throw 0;
+  try{const j=JSON.parse(await f.text());
+    if(j.app==='ma-cave-ajout'&&Array.isArray(j.items)){
+      const have=new Set(all.map(i=>i.id)),add=[];let skip=0;
+      for(const o of j.items){if(!o||typeof o.id!=='string'||!o.name){continue}if(have.has(o.id)){skip++;continue}
+        const it={...o,cat:o.cat==='vin'?'vin':'whisky',status:o.status||'cave',qty:+o.qty||1,added:o.added||today()};
+        if(typeof it.blob==='string'&&it.blob.startsWith('data:image/'))it.blob=await (await fetch(it.blob)).blob();else delete it.blob;
+        delete it.sig;add.push(it)}
+      if(add.length)await idb.putAll(add);await load();
+      $('#mmsg').textContent=`${add.length} bouteille${add.length>1?'s':''} ajoutée${add.length>1?'s':''}`+(skip?` (${skip} déjà présente${skip>1?'s':''}, ignorée${skip>1?'s':''})`:'')+'.';return}
+    if(!['whisky','ma-cave'].includes(j.app)||!Array.isArray(j.items))throw 0;
     if(impArm!==f){impArm=f;$('#mmsg').innerHTML=`${j.items.length} bouteilles dans la sauvegarde du ${esc(j.date)}. Elles <b>remplaceront</b> la liste actuelle. <button class="btn" id="impok">Confirmer</button>`;return}
     const list=[];for(const o of j.items){const it={...o};it.cat??='whisky';if(typeof it.blob==='string'&&it.blob.startsWith('data:image/'))it.blob=await (await fetch(it.blob)).blob();else delete it.blob;list.push(it)}
     await idb.clear();await idb.putAll(list);impArm=null;$('#mmsg').textContent='Sauvegarde restaurée.';await load();
@@ -468,8 +492,8 @@ $('#menu').addEventListener('click',async()=>{$('#mmsg').textContent='';$('#keyM
 $('#mclose').addEventListener('click',close);
 $('#keySave').addEventListener('click',async()=>{const k=$('#apikey').value.trim();if(!k){$('#keyMsg').textContent='Colle d\'abord ta clé.';return}
   $('#keyMsg').textContent='Test en cours…';
-  try{await callClaude(k,[{type:'text',text:'Réponds OK'}],5,20000);await idb.set('apiKey',k);$('#apikey').value='';$('#keyMsg').textContent='Clé valide et enregistrée : les photos remplissent maintenant les fiches.'}
-  catch(e){$('#keyMsg').textContent=e.status===401?'Clé refusée (vérifie-la).':e.status===400||e.status===402?'Clé reconnue mais compte sans crédit (ajoute du crédit sur console.anthropic.com).':'Test impossible (réseau ?). Clé non enregistrée.'}});
+  try{await callAI(k,null,'Réponds OK',isClaude(k)?5:20);await idb.set('apiKey',k);$('#apikey').value='';$('#keyMsg').textContent='Clé valide et enregistrée : les photos remplissent maintenant les fiches.'}
+  catch(e){$('#keyMsg').textContent=(e.status===401||(e.status===400&&!isClaude(k)))?'Clé refusée (vérifie-la).':e.status===400||e.status===402||e.status===403||e.status===429?(isClaude(k)?'Clé reconnue mais compte sans crédit (ajoute du crédit sur console.anthropic.com).':'Clé Google reconnue mais refusée ou quota atteint (vérifie dans Google AI Studio que l\'API Gemini est active).'):'Test impossible (réseau ?). Clé non enregistrée.'}});
 $('#keyDel').addEventListener('click',async()=>{await idb.set('apiKey',null);$('#keyMsg').textContent='Clé supprimée.'});
 $('#exp').addEventListener('click',exportAll);
 $('#imp').addEventListener('click',()=>$('#impf').click());
