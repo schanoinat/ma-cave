@@ -432,6 +432,12 @@ async function importFile(f){
         delete it.sig;add.push(it)}
       if(add.length)await idb.putAll(add);await load();
       $('#mmsg').textContent=`${add.length} bouteille${add.length>1?'s':''} ajoutée${add.length>1?'s':''}`+(skip?` (${skip} déjà présente${skip>1?'s':''}, ignorée${skip>1?'s':''})`:'')+'.';return}
+    if(j.app==='ma-cave-photos'&&Array.isArray(j.items)){
+      const byId=new Map(all.map(i=>[i.id,i])),upd=[];let miss=0;
+      for(const o of j.items){const it=o&&byId.get(o.id);if(!it||typeof o.blob!=='string'||!o.blob.startsWith('data:image/')){miss++;continue}
+        it.blob=await (await fetch(o.blob)).blob();it.photo='';delete it.sig;upd.push(it)}
+      if(upd.length)await idb.putAll(upd);await load();
+      $('#mmsg').textContent=`${upd.length} photo${upd.length>1?'s':''} mise${upd.length>1?'s':''} à jour`+(miss?` (${miss} bouteille${miss>1?'s':''} introuvable${miss>1?'s':''}, ignorée${miss>1?'s':''})`:'')+'.';return}
     if(!['whisky','ma-cave'].includes(j.app)||!Array.isArray(j.items))throw 0;
     if(impArm!==f){impArm=f;$('#mmsg').innerHTML=`${j.items.length} bouteilles dans la sauvegarde du ${esc(j.date)}. Elles <b>remplaceront</b> la liste actuelle. <button class="btn" id="impok">Confirmer</button>`;return}
     const list=[];for(const o of j.items){const it={...o};it.cat??='whisky';if(typeof it.blob==='string'&&it.blob.startsWith('data:image/'))it.blob=await (await fetch(it.blob)).blob();else delete it.blob;list.push(it)}
