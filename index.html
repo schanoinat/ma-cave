@@ -154,6 +154,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <button class="btn" id="exp">Exporter une sauvegarde</button>
   <button class="btn" id="imp">Importer un fichier (ajout de Claude ou sauvegarde)…</button><input id="impf" type="file" accept="application/json,.json" hidden>
   <div id="mmsg"></div>
+  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 16</p>
   <p id="ocrst"></p>
   <h3 style="margin-top:18px">Remplissage automatique (IA)</h3>
   <p>Avec une clé API (Claude « sk-ant-… » ou Google Gemini « AQ.… »), chaque photo remplit toute la fiche : nom, pays, région ou appellation, type ou couleur, millésime, détails et notes de dégustation. La clé reste uniquement sur cet iPhone. Sans clé, l'appli lit seulement le texte de l'étiquette.</p>
@@ -421,13 +422,26 @@ async function del(){
 
 // ---------- sauvegarde
 const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+let bkFile=null;
 async function exportAll(){
-  $('#mmsg').textContent='Préparation…';
-  const out=[];for(const it of items){const o={...it};delete o.sig;if(it.blob instanceof Blob)o.blob=await toData(it.blob);out.push(o)}
-  const file=new File([JSON.stringify({app:'ma-cave',v:1,date:today(),items:out})],`ma-cave-${today()}.json`,{type:'application/json'});
-  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Ma cave'});await backupDone();$('#mmsg').textContent='Sauvegarde partagée.';return}}catch(e){if(e.name==='AbortError'){$('#mmsg').textContent='';return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();await backupDone();$('#mmsg').textContent='Sauvegarde téléchargée.';
+  const msg=t=>{$('#mmsg').innerHTML=t;if(!$('#bk').hidden)$('#bk span').innerHTML=t};
+  msg('Préparation de la sauvegarde…');
+  const out=[];for(const it of all){const o={...it};delete o.sig;if(it.blob instanceof Blob)o.blob=await toData(it.blob);out.push(o)}
+  bkFile=new File([JSON.stringify({app:'ma-cave',v:1,date:today(),items:out})],`ma-cave-${today()}.json`,{type:'application/json'});
+  if(navigator.canShare?.({files:[bkFile]})){ // iPhone : le partage doit partir directement d'un toucher, d'où ce 2e bouton
+    const btn='<button class="btn pri" data-bkshare>Enregistrer le fichier</button>';
+    $('#mmsg').innerHTML=`Sauvegarde prête (${out.length} bouteilles). ${btn}`;
+    if(!$('#bk').hidden){$('#bk span').textContent=`Sauvegarde prête (${out.length} bouteilles).`;$('#bkgo').outerHTML=btn}
+    return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(bkFile);a.download=bkFile.name;document.body.appendChild(a);a.click();a.remove();
+  await backupDone();$('#mmsg').textContent='Sauvegarde téléchargée.';
 }
+function shareBackup(){
+  if(!bkFile)return;
+  navigator.share({files:[bkFile],title:'Sauvegarde Ma cave'}).then(async()=>{await backupDone();$('#mmsg').textContent='Sauvegarde enregistrée.'})
+    .catch(e=>{if(e&&e.name!=='AbortError')$('#mmsg').textContent='Partage impossible : '+(e.message||e.name)});
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-bkshare]'))shareBackup()});
 async function backupDone(){await idb.set('lastBackup',Date.now());await idb.set('changed',null);$('#bk').hidden=true}
 async function checkBackup(){try{const lb=await idb.get('lastBackup'),c=await idb.get('changed');const old=!lb||Date.now()-lb>14*864e5;
   if(c&&(!lb||c>lb)&&old){const d=lb?Math.floor((Date.now()-lb)/864e5):0;
