@@ -156,7 +156,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <button class="btn" id="exp">Exporter une sauvegarde</button>
   <button class="btn" id="imp">Importer un fichier (ajout de Claude ou sauvegarde)…</button><input id="impf" type="file" accept="application/json,.json" hidden>
   <div id="mmsg"></div>
-  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 18</p>
+  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 19</p>
   <p id="ocrst"></p>
   <h3 style="margin-top:18px">Remplissage automatique (IA)</h3>
   <p>Avec une clé API (Claude « sk-ant-… » ou Google Gemini « AQ.… »), chaque photo remplit toute la fiche : nom, pays, région ou appellation, type ou couleur, millésime, détails et notes de dégustation. La clé reste uniquement sur cet iPhone. Sans clé, l'appli lit seulement le texte de l'étiquette.</p>
@@ -463,13 +463,17 @@ async function importFile(f){
         delete it.sig;add.push(it)}
       if(add.length)await idb.putAll(add);await load();
       $('#mmsg').textContent=`${add.length} bouteille${add.length>1?'s':''} ajoutée${add.length>1?'s':''}`+(skip?` (${skip} déjà présente${skip>1?'s':''}, ignorée${skip>1?'s':''})`:'')+'.';return}
-    if(j.app==='ma-cave-maj'&&Array.isArray(j.items)){ // mise à jour de champs (prix…) des bouteilles existantes, sans écraser ce que tu as modifié toi-même
-      const byId=new Map(all.map(i=>[i.id,i])),upd=[];let miss=0,kept=0;
-      for(const o of j.items){const it=o&&byId.get(o.id);if(!it){miss++;continue}let ch=false;
-        for(const k of ['price','priceNote']){if(o[k]===undefined)continue;if(it.priceEdited){kept++;break}it[k]=o[k];ch=true}
-        if(ch)upd.push(it)}
-      if(upd.length)await idb.putAll(upd);await load();
-      $('#mmsg').textContent=`${upd.length} bouteille${upd.length>1?'s':''} mise${upd.length>1?'s':''} à jour`+(kept?` (${kept} gardée${kept>1?'s':''} telle${kept>1?'s':''} car modifiée${kept>1?'s':''} par toi)`:'')+(miss?` (${miss} introuvable${miss>1?'s':''})`:'')+'.';return}
+    if(j.app==='ma-cave-maj'&&Array.isArray(j.items)){ // fichier unique : ajoute les bouteilles manquantes, met à jour photos et prix (sans écraser un prix modifié par toi)
+      const byId=new Map(all.map(i=>[i.id,i])),put=[];let nAdd=0,nPh=0,nPx=0,kept=0;
+      const toBlob=async v=>typeof v==='string'&&v.startsWith('data:image/')?await (await fetch(v)).blob():null;
+      for(const o of j.items){if(!o||typeof o.id!=='string')continue;let it=byId.get(o.id);
+        if(!it){if(!o.name)continue;it={...o,cat:o.cat==='vin'?'vin':'whisky',status:o.status||'cave',qty:+o.qty||1,added:o.added||today()};delete it.sig;
+          const bl=await toBlob(o.blob);if(bl)it.blob=bl;else delete it.blob;put.push(it);nAdd++;continue}
+        let ch=false;const bl=await toBlob(o.blob);if(bl){it.blob=bl;it.photo='';delete it.sig;nPh++;ch=true}
+        if(o.price!==undefined){if(it.priceEdited)kept++;else{it.price=o.price;if(o.priceNote)it.priceNote=o.priceNote;nPx++;ch=true}}
+        if(ch)put.push(it)}
+      if(put.length)await idb.putAll(put);await load();
+      $('#mmsg').textContent=`Mise à jour faite : ${nAdd} bouteille(s) ajoutée(s), ${nPh} photo(s), ${nPx} prix`+(kept?` (${kept} prix gardé(s) car modifié(s) par toi)`:'')+'.';return}
     if(j.app==='ma-cave-photos'&&Array.isArray(j.items)){
       const byId=new Map(all.map(i=>[i.id,i])),upd=[];let miss=0;
       for(const o of j.items){const it=o&&byId.get(o.id);if(!it||typeof o.blob!=='string'||!o.blob.startsWith('data:image/')){miss++;continue}
