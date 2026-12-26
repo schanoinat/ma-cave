@@ -112,7 +112,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
 #zoom{position:fixed;inset:0;z-index:50;background:#000e;display:none;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #zoom.on{display:flex}#zoom img{width:100%;height:100%;object-fit:contain}
 #zoom b{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;color:#fff;font-size:30px;line-height:1;font-weight:400}
-.it img,#f-img,#carte .e img,.shot img{cursor:zoom-in}
+.it img,#f-img,#carte .e img,.shot img{cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media print{#zoom{display:none!important}}
 </style>
 </head>
@@ -536,6 +536,8 @@ $('#mmsg').addEventListener('click',e=>{if(e.target.id==='impok')importFile(impA
 </script>
 <div id="zoom" role="dialog" aria-label="Photo en grand"><b aria-hidden="true">×</b><img alt=""></div>
 <script>
+(()=>{const tag=r=>r.querySelectorAll?.('img').forEach(i=>{if(!i.onclick)i.onclick=()=>{}});tag(document);
+  new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.tagName==='IMG'){if(!n.onclick)n.onclick=()=>{}}else tag(n)}))).observe(document.body,{childList:true,subtree:true})})();
 document.addEventListener('click',e=>{const z=document.getElementById('zoom');
   if(z.classList.contains('on')){if(z.contains(e.target)){z.classList.remove('on');e.stopPropagation();e.preventDefault()}return}
   const t=e.target;if(t.tagName!=='IMG'||!t.getAttribute('src'))return;
