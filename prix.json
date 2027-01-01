@@ -1,0 +1,476 @@
+{
+ "app": "ma-cave-prix",
+ "date": "2027-01-01",
+ "maj": "maj-2027-01-01.json",
+ "items": [
+  {
+   "id": "santis-himmelberg",
+   "name": "Säntis Malt Edition Himmelberg",
+   "price": 57,
+   "price2026": 57,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "bushmills-10",
+   "name": "Bushmills 10 ans",
+   "price": 38,
+   "price2026": 38,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "nikka-days",
+   "name": "Nikka Days",
+   "price": 42,
+   "price2026": 42,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "planetae-pure-malt",
+   "name": "Planetae Pure Malt (bio)",
+   "price": 35,
+   "price2026": 35,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "moon-harbour-signature",
+   "name": "Moon Harbour Signature",
+   "price": 42,
+   "price2026": 42,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "chivas-xv",
+   "name": "Chivas Regal XV (15 ans)",
+   "price": 50,
+   "price2026": 50,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "hojin",
+   "name": "Hôjin Blended",
+   "price": 25,
+   "price2026": 25,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "akashi-sherry",
+   "name": "Akashi Blended Sherry Cask Finish",
+   "price": 35,
+   "price2026": 35,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "akashi-blended",
+   "name": "Akashi Blended",
+   "price": 32,
+   "price2026": 32,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "cardhu-gold-reserve",
+   "name": "Cardhu Gold Reserve",
+   "price": 37,
+   "price2026": 37,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "togouchi-beer-cask",
+   "name": "Togouchi Beer Cask Finish",
+   "price": 43,
+   "price2026": 43,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "togouchi-premium",
+   "name": "Togouchi Premium",
+   "price": 42,
+   "price2026": 42,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "fondaudege-heritage",
+   "name": "Fondaudège Pur Malt Héritage",
+   "price": 32,
+   "price2026": 32,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "hwayo",
+   "name": "Hwayo Single Grain",
+   "price": 54,
+   "price2026": 54,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "yushan",
+   "name": "Yushan Blended Malt",
+   "price": 53,
+   "price2026": 53,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "aerstone-sea-cask-10",
+   "name": "Aerstone Sea Cask 10 ans",
+   "price": 29,
+   "price2026": 29,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "glen-turner-triple-cask",
+   "name": "Glen Turner Triple Cask",
+   "price": 27,
+   "price2026": 27,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "glenmorangie-triple-cask",
+   "name": "Glenmorangie Triple Cask Reserve",
+   "price": 33,
+   "price2026": 33,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "tresor-legendaire",
+   "name": "Trésor Légendaire",
+   "price": 40,
+   "price2026": 40,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "lascaw-17",
+   "name": "Lascaw 17 ans",
+   "price": 75,
+   "price2026": 75,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "bowmore-legend",
+   "name": "Bowmore The Legend",
+   "price": 30,
+   "price2026": 30,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "hatozaki-double-cask",
+   "name": "Hatozaki Double Cask",
+   "price": 45,
+   "price2026": 45,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "bellevoye-bleu",
+   "name": "Bellevoye Bleu",
+   "price": 43,
+   "price2026": 43,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "muteki",
+   "name": "Muteki Mizunara Oak Finish",
+   "price": 35,
+   "price2026": 35,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "west-cork-port",
+   "name": "West Cork Port Cask – Maritime Release",
+   "price": 45,
+   "price2026": 45,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "bercloux",
+   "name": "Bercloux Single Malt",
+   "price": 34,
+   "price2026": 34,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "arlett-kentucky",
+   "name": "Arlett Single Malt fût Kentucky",
+   "price": 52,
+   "price2026": 52,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "caol-ila-12",
+   "name": "Caol Ila 12 ans",
+   "price": 40,
+   "price2026": 40,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "deanston-virgin-oak",
+   "name": "Deanston Virgin Oak",
+   "price": 38,
+   "price2026": 38,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "kasei",
+   "name": "Kasei",
+   "price": 37,
+   "price2026": 37,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "toki",
+   "name": "Suntory Toki",
+   "price": 35,
+   "price2026": 35,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "the-deacon",
+   "name": "The Deacon",
+   "price": 40,
+   "price2026": 40,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "talisker-skye",
+   "name": "Talisker Skye",
+   "price": 38,
+   "price2026": 38,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "akashi-pure-malt",
+   "name": "Akashi Pure Malt",
+   "price": 42,
+   "price2026": 42,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "glenmorangie-lasanta-12",
+   "name": "Glenmorangie The Lasanta 12 ans",
+   "price": 54,
+   "price2026": 54,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "chivas-12",
+   "name": "Chivas Regal 12 ans",
+   "price": 36,
+   "price2026": 36,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "knockando-12",
+   "name": "Knockando 12 ans",
+   "price": 33,
+   "price2026": 33,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "whisky-normandie-single-cask",
+   "name": "Whisky de Normandie Single Cask",
+   "price": 60,
+   "price2026": 60,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "jacquart-mosaique-brut",
+   "name": "Champagne Jacquart Brut Mosaïque",
+   "price": 27,
+   "price2026": 27,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "belle-de-thongue-blonde",
+   "name": "La Belle de Thongue Blonde",
+   "price": 5,
+   "price2026": 5,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "henri-de-belrives-cremant-loire",
+   "name": "Crémant de Loire Brut Henri de Belrives",
+   "price": 8,
+   "price2026": 8,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "opera-blanc-de-blancs-brut",
+   "name": "Opéra Blanc de Blancs Brut",
+   "price": 4,
+   "price2026": 4,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "charles-lafitte-belle-cuvee",
+   "name": "Champagne Charles Lafitte Belle Cuvée Brut",
+   "price": 25,
+   "price2026": 25,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "bosquet-des-papes-tradition-2008",
+   "name": "Bosquet des Papes Cuvée Tradition",
+   "price": 45,
+   "price2026": 45,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "aux-4-temps-ancestrale",
+   "name": "Domaine Aux 4 Temps Cuvée Ancestrale Rouge Nouveau",
+   "price": 10,
+   "price2026": 10,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "brio-cantenac-brown-2009",
+   "name": "Brio de Cantenac Brown",
+   "price": 30,
+   "price2026": 30,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "jehan-de-crecy-bdb-brut",
+   "name": "Jéhan de Crécy Blanc de Blancs Brut",
+   "price": 4,
+   "price2026": 4,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "rasteau-cru-cdr",
+   "name": "Rasteau Cru des Côtes du Rhône",
+   "price": 12,
+   "price2026": 12,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "peyrouquet-st-emilion-2023",
+   "name": "Château Peyrouquet",
+   "price": 10,
+   "price2026": 10,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "mondoro-brut",
+   "name": "Mondoro Brut",
+   "price": 8,
+   "price2026": 8,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "haussmann-baron-eugene-2020",
+   "name": "Haussmann Baron Eugène Moelleux",
+   "price": 6,
+   "price2026": 6,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "brunel-les-cailloux-2020",
+   "name": "André Brunel Les Cailloux",
+   "price": 35,
+   "price2026": 35,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "terrasses-autan-monbazillac-2014",
+   "name": "Terrasses d’Autan Monbazillac",
+   "price": 10,
+   "price2026": 10,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "wolfberger-cremant-rose",
+   "name": "Wolfberger Crémant d’Alsace Rosé Brut",
+   "price": 9,
+   "price2026": 9,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "francois-daubigne-brut",
+   "name": "François d’Aubigné Brut",
+   "price": 4,
+   "price2026": 4,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "groubier-volnay-santenots-2007",
+   "name": "Groubier Père et Fils Volnay 1er Cru Santenots",
+   "price": 45,
+   "price2026": 45,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "marie-plaisance-brin-2011",
+   "name": "Château Marie Plaisance Le Brin de Plaisance",
+   "price": 8,
+   "price2026": 8,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "chene-de-puynard-2004",
+   "name": "Le Chêne de Puynard",
+   "price": 10,
+   "price2026": 10,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "ecusson-cidre-rose",
+   "name": "Ecusson Cidre Rosé",
+   "price": 4,
+   "price2026": 4,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "fombrauge-1982",
+   "name": "Château Fombrauge",
+   "price": 40,
+   "price2026": 40,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "arsac-2005",
+   "name": "Château d’Arsac",
+   "price": 25,
+   "price2026": 25,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "alfred-rothschild-brut",
+   "name": "Champagne Alfred Rothschild & Cie Brut",
+   "price": 24,
+   "price2026": 24,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "tour-grand-faurie-2003",
+   "name": "Château Tour Grand Faurie",
+   "price": 20,
+   "price2026": 20,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "thorin-beaujolais-villages-nouveau-2009",
+   "name": "Thorin Beaujolais Villages Nouveau",
+   "price": 5,
+   "price2026": 5,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "bichat-beaujolais-nouveau-2011",
+   "name": "Bichat Frères Beaujolais Nouveau",
+   "price": 4,
+   "price2026": 4,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "mateus-rose",
+   "name": "Mateus Rosé",
+   "price": 5,
+   "price2026": 5,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  },
+  {
+   "id": "feuillatte-grande-reserve",
+   "name": "Champagne Nicolas Feuillatte Grande Réserve Brut",
+   "price": 22,
+   "price2026": 22,
+   "priceNote": "Estimation janvier 2027 (prix constatés en ligne)"
+  }
+ ]
+}

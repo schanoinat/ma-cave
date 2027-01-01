@@ -143,7 +143,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <div class="wh-only"><label for="f-kind">Type</label><input id="f-kind" list="dl-k" placeholder="Single malt, blended…"></div>
   <label for="f-details">Détails (fût, degré…)</label><textarea id="f-details" rows="2"></textarea>
   <label for="f-notes">Notes de dégustation (producteur / étui)</label><textarea id="f-notes" rows="3"></textarea>
-  <label for="f-price">Prix actuel estimé (€)</label><input id="f-price" inputmode="decimal" placeholder="ex. 38">
+  <div class="two"><div><label for="f-price26">Prix 2026 (€)</label><input id="f-price26" inputmode="decimal" placeholder="ex. 35"></div><div><label for="f-price">Prix actuel (€)</label><input id="f-price" inputmode="decimal" placeholder="ex. 38"></div></div><p id="f-evo" class="note" style="margin:6px 0 0"></p>
   <label for="f-mine">Mon avis</label><textarea id="f-mine" rows="3" placeholder="ex. top avec un carré de chocolat noir — 8/10"></textarea>
   <label>Statut</label>
   <div class="seg" id="f-status"><button type="button" data-v="cave">En cave</button><button type="button" data-v="envie">Envie</button><button type="button" data-v="fini">Finie</button></div>
@@ -158,7 +158,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <p id="lastbk" style="font-size:13px;color:var(--mut);margin:6px 0 0"></p>
   <p style="font-size:13px">Ta cave (whisky et vin) est enregistrée sur cet iPhone. La sauvegarde crée un fichier : choisis « Enregistrer dans Fichiers » → iCloud Drive (ou Google Drive) pour le garder sur le cloud et tout retrouver sur un nouveau téléphone.</p>
   <button class="btn" id="imp">Importer un fichier (ajout de Claude ou sauvegarde)…</button><input id="impf" type="file" accept="application/json,.json" hidden>
-  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 22</p>
+  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 24</p>
   <p id="ocrst"></p>
   <h3 style="margin-top:18px">Remplissage automatique (IA)</h3>
   <p>Avec une clé API (Claude « sk-ant-… » ou Google Gemini « AQ.… »), chaque photo remplit toute la fiche : nom, pays, région ou appellation, type ou couleur, millésime, détails et notes de dégustation. La clé reste uniquement sur cet iPhone. Sans clé, l'appli lit seulement le texte de l'étiquette.</p>
@@ -169,7 +169,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <button class="btn" id="mclose">Fermer</button>
 </div></div>
 <div id="carte" role="dialog" aria-modal="true" aria-label="Carte">
-  <div class="cbar"><button class="btn" id="cClose">Fermer</button><label class="ck"><input type="checkbox" id="cPhotos"> Photos</label><label class="ck"><input type="checkbox" id="cNotes" checked> Dégustation</label><label class="ck"><input type="checkbox" id="cEnv"> + envies</label><label class="ck"><input type="checkbox" id="cPrix" checked> Prix</label><button class="btn pri" id="cShare">Partager</button><button class="btn" id="cPrint">Imprimer / PDF</button></div>
+  <div class="cbar"><button class="btn" id="cClose">Fermer</button><div class="seg" id="cCat"><button type="button" class="btn" data-c="whisky">Whisky</button><button type="button" class="btn" data-c="vin">Vins &amp; champagnes</button></div><label class="ck"><input type="checkbox" id="cPhotos"> Photos</label><label class="ck"><input type="checkbox" id="cNotes" checked> Dégustation</label><label class="ck"><input type="checkbox" id="cEnv"> + envies</label><label class="ck"><input type="checkbox" id="cPrix" checked> Prix</label><button class="btn pri" id="cShare">Partager</button><button class="btn" id="cPrint">Imprimer / PDF</button></div>
   <article id="cBody"></article>
 </div>
 <datalist id="dl-c"></datalist><datalist id="dl-r"></datalist><datalist id="dl-k"></datalist>
@@ -191,7 +191,7 @@ const idb=(()=>{let p;
   return{all:()=>tx('b','readonly',s=>s.getAll()),put:o=>ch(tx('b','readwrite',s=>s.put(o))),putAll:a=>ch(tx('b','readwrite',s=>{a.forEach(o=>s.put(o))})),del:id=>ch(tx('b','readwrite',s=>s.delete(id))),clear:()=>tx('b','readwrite',s=>s.clear()),get:k=>tx('kv','readonly',s=>s.get(k)),set:(k,v)=>tx('kv','readwrite',s=>s.put(v,k))};
 })();
 
-let all=[],items=[],cat='whisky',fColor='Rouge',status='cave',country='',editId=null,fStatus='cave',fQty=1,delArm=false,newBlob=null,scanRes=null;
+let cCat='whisky',all=[],items=[],cat='whisky',fColor='Rouge',status='cave',country='',editId=null,fStatus='cave',fQty=1,delArm=false,newBlob=null,scanRes=null;
 const urls=new Map();
 const photoUrl=it=>{if(!it)return'';if(it.blob instanceof Blob){let u=urls.get(it.id);if(!u||u.b!==it.blob){u={b:it.blob,u:URL.createObjectURL(it.blob)};urls.set(it.id,u)}return u.u}return /^photos\/[a-z0-9-]+\.jpg$/.test(it.photo||'')?it.photo:''};
 const img=it=>{const u=photoUrl(it);return u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<div class="ph"></div>'};
@@ -396,7 +396,7 @@ function openSheet(it,preset){
   editId=it?it.id:null;delArm=false;newBlob=preset?.blob||null;$('#err').textContent='';
   $('#sh-t').textContent=it?'Modifier':'Nouvelle bouteille';
   for(const k of['name','country','region','kind','details','notes','mine','vintage','drink'])$('#f-'+k).value=it?.[k]||preset?.[k]||'';
-  $('#f-price').value=it?.price??'';$('#f-coll').checked=!!(it?.collection||preset?.collection);
+  $('#f-price').value=it?.price??'';$('#f-price26').value=it?.price2026??'';evo();$('#f-coll').checked=!!(it?.collection||preset?.collection);
   if(!it&&cat==='vin'&&!$('#f-country').value)$('#f-country').value='France';
   fColor=it?.color||preset?.color||'Rouge';
   $('#l-name').textContent=cat==='vin'?'Cuvée / château':'Nom';$('#f-name').placeholder=cat==='vin'?'ex. Château Musar':'ex. Caol Ila 12 ans';
@@ -408,6 +408,8 @@ function openSheet(it,preset){
   $('#del').style.display=it?'':'none';$('#del').textContent='Supprimer';
   sync();$('#sheet').classList.add('on');$('#f').scrollTop=0;
 }
+function evo(){const n=v=>parseFloat(String(v).replace(',','.'));const a=n($('#f-price26').value),b=n($('#f-price').value);$('#f-evo').innerHTML=a>0&&b>0?evoTxt(a,b):''}
+function evoTxt(a,b){const d=Math.round((b-a)*100)/100,p=Math.round((b-a)/a*1000)/10;if(!d)return '<span style="color:var(--mut)">= stable depuis 2026</span>';const c=d>0?'#1f7a3a':'#b3261e',sg=d>0?'+':'−';return `<span style="color:${c};font-weight:600;white-space:nowrap">${d>0?'▲':'▼'} ${sg}${Math.abs(d).toLocaleString('fr-FR')} € (${sg}${Math.abs(p).toLocaleString('fr-FR')} %) depuis 2026</span>`}
 function sync(){$('#f-qty').textContent=fQty;document.querySelectorAll('#f-color button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fColor));document.querySelectorAll('#f-status button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fStatus))}
 const close=()=>{$('#sheet').classList.remove('on');$('#msheet').classList.remove('on')};
 async function save(e){
@@ -417,7 +419,7 @@ async function save(e){
   const d={...old,id:old.id||('b'+Date.now().toString(36)),name,country:$('#f-country').value.trim(),region:$('#f-region').value.trim(),kind:$('#f-kind').value.trim(),details:$('#f-details').value.trim(),notes:$('#f-notes').value.trim(),mine:$('#f-mine').value.trim(),qty:fQty,status:fStatus,cat:old.cat||cat,added:old.added||today()};
   if(d.notes!==(old.notes||''))d.notesEdited=true;if(old.id&&fQty!==(+old.qty||1))d.qtyEdited=true;
   const num=v=>{const n=parseFloat(String(v).replace(',','.').replace(/[^\d.]/g,''));return isFinite(n)&&n>0?Math.round(n*100)/100:''};
-  delete d.paid;d.price=num($('#f-price').value);
+  delete d.paid;d.price=num($('#f-price').value);d.price2026=num($('#f-price26').value);if(d.price2026!==(old.price2026??''))d.price26Edited=true;
   if(d.price!==(old.price??''))d.priceEdited=true;
   if(d.cat==='vin'){d.color=fColor;d.vintage=$('#f-vintage').value.replace(/\D/g,'').slice(0,4);d.drink=$('#f-drink').value.replace(/\D/g,'').slice(0,4);d.collection=$('#f-coll').checked;if(d.drink!==(old.drink||'')||d.collection!==!!old.collection)d.drinkEdited=true}
   if(newBlob){d.blob=newBlob;d.photo='';d.sig=await sigOf(newBlob)}
@@ -451,6 +453,23 @@ function shareBackup(){
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-bkshare]'))shareBackup()});
 async function backupDone(){await idb.set('lastBackup',Date.now());await idb.set('changed',null);$('#bk').hidden=true}
+async function autoPrix(){ // va chercher prix.json (publié par Claude) et met les prix à jour tout seul
+  try{const r=await fetch('prix.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j.app!=='ma-cave-prix')return;let msg='';
+    if(typeof j.maj==='string'&&/^[\w.-]+\.json$/.test(j.maj)&&(await idb.get('majFile'))!==j.maj){ // nouvelles bouteilles / photos publiées par Claude
+      const m=await fetch(j.maj+'?t='+Date.now(),{cache:'no-store'});if(m.ok){await importFile(new Blob([await m.text()]));await idb.set('majFile',j.maj);msg=$('#mmsg').textContent.replace('Mise à jour faite','Nouveautés ajoutées automatiquement')}}
+    const last=await idb.get('prixDate');if(!Array.isArray(j.items)||!j.date||(last&&last>=j.date)){if(msg)toast(msg);return}
+    const byId=new Map(all.map(i=>[i.id,i])),put=[];let n=0;
+    for(const o of j.items){const it=o&&byId.get(o.id);if(!it)continue;let ch=false;
+      if(typeof o.price==='number'&&o.price>0&&!it.priceEdited&&o.price!==it.price){it.price=o.price;if(o.priceNote)it.priceNote=o.priceNote;n++;ch=true}
+      if(typeof o.price2026==='number'&&!it.price2026&&!it.price26Edited){it.price2026=o.price2026;ch=true}
+      if(ch)put.push(it)}
+    if(put.length){await idb.putAll(put);await load()}await idb.set('prixDate',j.date);
+    const d=new Date(j.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+    if(msg)toast(msg);if(n)toast(`Prix mis à jour automatiquement (${d}) : ${n} bouteille${n>1?'s ont':' a'} changé de prix.`);
+  }catch(e){}
+}
+function toast(x){const t=document.createElement('p');t.className='note';t.style.cssText='background:var(--amb2);color:var(--amb3);padding:10px 12px;border-radius:12px;font-weight:600';t.textContent=x;$('main').prepend(t);setTimeout(()=>t.remove(),9000)}
 async function checkBackup(){try{const lb=await idb.get('lastBackup'),c=await idb.get('changed');const old=!lb||Date.now()-lb>14*864e5;
   if(c&&(!lb||c>lb)&&old){const d=lb?Math.floor((Date.now()-lb)/864e5):0;
     $('#bk').innerHTML=`<span>${lb?`Dernière sauvegarde il y a ${d} jours, et ta cave a changé depuis.`:'Tu n\'as encore jamais sauvegardé ta cave.'}</span><button class="btn" id="bkgo">Sauvegarder</button>`;$('#bk').hidden=false}}catch(e){}}
@@ -475,6 +494,7 @@ async function importFile(f){
         if(+o.qty>0&&!it.qtyEdited&&+o.qty!==(+it.qty||1)){it.qty=+o.qty;ch=true}
         if(o.cat==='vin'&&o.notes&&!it.notesEdited&&o.notes!==it.notes){it.notes=o.notes;ch=true}
         if(o.drink!==undefined||o.collection!==undefined){if(!it.drinkEdited){if(o.drink!==undefined)it.drink=o.drink;if(o.collection!==undefined)it.collection=!!o.collection;nDr++;ch=true}}
+        if(o.price2026!==undefined&&!it.price26Edited&&o.price2026!==it.price2026){it.price2026=o.price2026;ch=true}
         if(o.price!==undefined){if(it.priceEdited)kept++;else{it.price=o.price;if(o.priceNote)it.priceNote=o.priceNote;nPx++;ch=true}}
         if(ch)put.push(it)}
       if(put.length)await idb.putAll(put);await load();
@@ -494,32 +514,36 @@ async function importFile(f){
 
 // ---------- événements
 function carte(){
-  const ph=$('#cPhotos').checked,nt=$('#cNotes').checked,env=$('#cEnv').checked,px=$('#cPrix').checked,vin=cat==='vin';
+  const ph=$('#cPhotos').checked,nt=$('#cNotes').checked,env=$('#cEnv').checked,px=$('#cPrix').checked,vin=cCat==='vin';
+  document.querySelectorAll('#cCat button').forEach(b=>{const on=b.dataset.c===cCat;b.classList.toggle('pri',on);b.setAttribute('aria-pressed',on)});
   const eur=v=>v===''||v==null?'':(Math.round(v*100)/100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
-  const pline=i=>i.price?`<p class="px">≈ ${eur(i.price)}</p>`:'';
-  const list=items.filter(i=>(i.status||'cave')==='cave'||(env&&i.status==='envie'));
+  const pline=i=>{if(!i.price)return '';const ch=i.price2026&&+i.price2026!==+i.price;return `<p class="px">${ch?`2026 : ${eur(i.price2026)} → actuel ≈ ${eur(i.price)} · ${evoTxt(+i.price2026,+i.price).replace(' depuis 2026','')}`:`≈ ${eur(i.price)}`}</p>`};
+  const list=all.filter(i=>(i.cat||'whisky')===cCat).filter(i=>(i.status||'cave')==='cave'||(env&&i.status==='envie'));
   const order=vin?['Bulles','Blanc','Rosé','Rouge','Autre']:null;
   const g={};list.forEach(i=>{const k=vin?(i.color||'Autre'):(i.country||'Autre');(g[k]??=[]).push(i)});
   const keys=Object.keys(g).sort((a,b)=>vin?order.indexOf(a)-order.indexOf(b):(g[b].length-g[a].length||a.localeCompare(b,'fr')));
-  const title=vin?'Carte des vins':'Carte des whiskies';
+  const title=vin?'Carte des vins et champagnes':'Carte des whiskies';
   const inCave=list.filter(i=>(i.status||'cave')==='cave'),q=i=>+i.qty||1;
   const val=arr=>arr.filter(i=>(i.status||'cave')==='cave').reduce((s,i)=>s+(+i.price||0)*q(i),0);
   const totB=val(inCave),totAll=val(all),nP=inCave.filter(i=>!i.price).length;
-  const tot=px&&totB?`<div class="cs">Valeur estimée de la cave : ≈ ${eur(Math.round(totB))}${nP?` (${nP} sans prix)`:''}</div>`+(totAll>totB?`<div class="cs">Toutes caves (whisky + vin) : ≈ ${eur(Math.round(totAll))}</div>`:''):'';
+  const v26=inCave.filter(i=>i.price&&i.price2026).reduce((s,i)=>s+(+i.price2026)*q(i),0),vNow=inCave.filter(i=>i.price&&i.price2026).reduce((s,i)=>s+(+i.price)*q(i),0);
+  const tot=px&&totB?`<div class="cs">Valeur estimée de la cave : ≈ ${eur(Math.round(totB))}${nP?` (${nP} sans prix)`:''}</div>`+(v26?`<div class="cs">Valeur 2026 : ${eur(Math.round(v26))} → aujourd'hui ≈ ${eur(Math.round(vNow))} · ${evoTxt(v26,vNow).replace(' depuis 2026','')}</div>`:'')+(totAll>totB?`<div class="cs">Toutes caves (whisky + vin) : ≈ ${eur(Math.round(totAll))}</div>`:''):'';
   $('#cBody').innerHTML=`<header><h1 class="ct">${title}</h1><div class="cs">${list.length} référence${list.length>1?'s':''}</div>${tot}<div class="orn"></div></header>`+
-   keys.map(k=>`<h4>${esc(vin&&k!=='Autre'?(k==='Bulles'?'Bulles':k+'s'):k)}</h4>`+g[k].sort((a,b)=>vin?String(a.region).localeCompare(b.region,'fr')||String(a.name).localeCompare(b.name,'fr'):String(a.name).localeCompare(b.name,'fr')).map(i=>{
+   keys.map(k=>`<h4>${esc(vin&&k!=='Autre'?(k==='Bulles'?'Champagnes & bulles':k+'s'):k)}</h4>`+g[k].sort((a,b)=>vin?String(a.region).localeCompare(b.region,'fr')||String(a.name).localeCompare(b.name,'fr'):String(a.name).localeCompare(b.name,'fr')).map(i=>{
      const sub=(vin?[i.region,i.vintage,i.details,i.collection?'collection':i.drink?'buvable jusqu\'en '+i.drink:'']:[i.region,i.kind,i.details]).filter(Boolean).map(esc).join(' · ');
      return `<div class="e">${ph&&photoUrl(i)?`<img src="${esc(photoUrl(i))}" alt="">`:''}<div><b>${esc(i.name)}</b>${sub?`<span>${sub}</span>`:''}${nt&&i.notes?`<p class="n">${esc(i.notes)}</p>`:''}${nt&&i.mine?`<p class="m"><em>Mon avis :</em> ${esc(i.mine)}</p>`:''}${px?pline(i):''}${i.status==='envie'?'<span class="w">à venir</span>':''}</div></div>`}).join('')).join('')+
    `<div class="foot">Ma cave · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div>`;
   return{title,list,keys,g,vin};
 }
-$('#carteBtn').addEventListener('click',()=>{carte();$('#carte').classList.add('on');$('#carte').scrollTop=0});
+$('#carteBtn').addEventListener('click',()=>{cCat=cat;carte();$('#carte').classList.add('on');$('#carte').scrollTop=0});
 $('#cClose').addEventListener('click',()=>$('#carte').classList.remove('on'));
+$('#cCat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cCat=b.dataset.c;carte();$('#carte').scrollTop=0}});
+$('#f-price').addEventListener('input',evo);$('#f-price26').addEventListener('input',evo);
 $('#cPhotos').addEventListener('change',carte);$('#cNotes').addEventListener('change',carte);$('#cEnv').addEventListener('change',carte);$('#cPrix').addEventListener('change',carte);
 $('#cPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 $('#cShare').addEventListener('click',async()=>{
   const c=carte();
-  const txt=c.title.toUpperCase()+'\n'+c.keys.map(k=>'\n— '+k+' —\n'+c.g[k].map(i=>'• '+i.name+((c.vin?[i.region,i.vintage]:[i.region]).filter(Boolean).length?' ('+(c.vin?[i.region,i.vintage]:[i.region]).filter(Boolean).join(', ')+')':'')+(i.notes?'\n   '+i.notes:'')+(i.mine?'\n   Mon avis : '+i.mine:'')+($('#cPrix').checked&&i.price?'\n   ≈ '+i.price+' €':'')).join('\n')).join('\n');
+  const txt=c.title.toUpperCase()+'\n'+c.keys.map(k=>'\n— '+k+' —\n'+c.g[k].map(i=>'• '+i.name+((c.vin?[i.region,i.vintage]:[i.region]).filter(Boolean).length?' ('+(c.vin?[i.region,i.vintage]:[i.region]).filter(Boolean).join(', ')+')':'')+(i.notes?'\n   '+i.notes:'')+(i.mine?'\n   Mon avis : '+i.mine:'')+($('#cPrix').checked&&i.price?'\n   '+(i.price2026?'2026 : '+i.price2026+' € → ':'')+'actuel ≈ '+i.price+' €':'')).join('\n')).join('\n');
   try{if(navigator.share){await navigator.share({title:c.title,text:txt});return}}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt);$('#cShare').textContent='Copiée !';setTimeout(()=>$('#cShare').textContent='Partager',1500)}catch(e){}
 });
@@ -567,7 +591,7 @@ $('#mmsg').addEventListener('click',e=>{if(e.target.id==='impok')importFile(impA
     else if((await idb.get('seedV')||1)<3){try{const s=await (await fetch('seed.json?v=3',{cache:'no-store'})).json(),cur=await idb.all(),m=new Map(s.map(x=>[x.id,x]));
       const upd=cur.filter(c=>!c.notesEdited&&m.has(c.id)&&(m.get(c.id).notes||'')!==(c.notes||'')).map(c=>({...c,notes:m.get(c.id).notes||''}));if(upd.length)await idb.putAll(upd);if(s.some(x=>x.notes))await idb.set('seedV',3)}catch(e){}}
     let c0='whisky';try{c0=localStorage.getItem('cat')||'whisky'}catch(e){}
-    await load();setCat(c0==='vin'?'vin':'whisky');checkBackup();
+    await load();setCat(c0==='vin'?'vin':'whisky');checkBackup();autoPrix();document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoPrix()});
     navigator.storage?.persist?.();
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
     // prépare la lecture d'étiquette en tâche de fond pour qu'elle marche ensuite hors ligne
