@@ -158,7 +158,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <p id="lastbk" style="font-size:13px;color:var(--mut);margin:6px 0 0"></p>
   <p style="font-size:13px">Ta cave (whisky et vin) est enregistrée sur cet iPhone. La sauvegarde crée un fichier : choisis « Enregistrer dans Fichiers » → iCloud Drive (ou Google Drive) pour le garder sur le cloud et tout retrouver sur un nouveau téléphone.</p>
   <button class="btn" id="imp">Importer un fichier (ajout de Claude ou sauvegarde)…</button><input id="impf" type="file" accept="application/json,.json" hidden>
-  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 24</p>
+  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 25</p>
   <p id="ocrst"></p>
   <h3 style="margin-top:18px">Remplissage automatique (IA)</h3>
   <p>Avec une clé API (Claude « sk-ant-… » ou Google Gemini « AQ.… »), chaque photo remplit toute la fiche : nom, pays, région ou appellation, type ou couleur, millésime, détails et notes de dégustation. La clé reste uniquement sur cet iPhone. Sans clé, l'appli lit seulement le texte de l'étiquette.</p>
@@ -325,12 +325,12 @@ async function aiRead(file){
   const prompt=`Tu identifies une bouteille de whisky ou de vin sur une photo (étiquette, bouteille ou étui). Onglet ouvert : ${cat}.
 Cave existante : ${JSON.stringify(list)}
 Réponds UNIQUEMENT avec un objet JSON :
-{"cat":"whisky ou vin","name":"nom commercial complet (whisky : marque + version/âge ; vin : château/domaine + cuvée)","country":"pays en français","region":"whisky : région ou distillerie ; vin : appellation","kind":"whisky : Single malt, Blended, Blended malt, Pure malt, Single grain, Bourbon… ; vin : vide","color":"vin : Rouge, Blanc, Rosé ou Bulles ; whisky : vide","vintage":"millésime à 4 chiffres ou vide","drink":"vin : année jusqu'à laquelle le boire (estimation) ou vide","details":"âge, fûts, degré, contenance, cépages lus ou connus","notes":"notes de dégustation officielles du producteur si tu les connais, sinon profil typique ; 1 à 2 phrases en français","notes_source":"producteur ou typique","same":["ids de la cave : exactement la même référence (vin : même cuvée ET même millésime)"],"similar":["ids : même marque/domaine mais autre version ou autre millésime"]}
+{"cat":"whisky ou vin","name":"nom commercial complet (whisky : marque + version/âge ; vin : château/domaine + cuvée)","country":"pays en français","region":"whisky : région ou distillerie ; vin : appellation","kind":"whisky : Single malt, Blended, Blended malt, Pure malt, Single grain, Bourbon… ; vin : vide","color":"vin : Rouge, Blanc, Rosé ou Bulles ; whisky : vide","vintage":"millésime à 4 chiffres ou vide","drink":"vin : année jusqu'à laquelle le boire (estimation) ou vide","details":"âge, fûts, degré, contenance, cépages lus ou connus","notes":"notes de dégustation officielles du producteur si tu les connais, sinon profil typique ; 1 à 2 phrases en français","notes_source":"producteur ou typique","price":"prix de vente actuel moyen en France pour une bouteille, en euros, nombre entier, ou vide si tu ne sais pas","same":["ids de la cave : exactement la même référence (vin : même cuvée ET même millésime)"],"similar":["ids : même marque/domaine mais autre version ou autre millésime"]}
 N'invente rien d'illisible ou d'inconnu : laisse "" dans ce cas.`;
   const t=await callAI(key,data,prompt,1200);
   const m=t.match(/\{[\s\S]*\}/);if(!m)return null;
   const r=JSON.parse(m[0]);const S=x=>typeof x==='string'?x.trim().slice(0,400):'';
-  const o={cat:r.cat==='vin'?'vin':'whisky',name:S(r.name),country:S(r.country),region:S(r.region),kind:S(r.kind),color:['Rouge','Blanc','Rosé','Bulles'].includes(r.color)?r.color:'',vintage:S(r.vintage).replace(/\D/g,'').slice(0,4),drink:S(r.drink).replace(/\D/g,'').slice(0,4),details:S(r.details),notes:S(r.notes)};
+  const o={cat:r.cat==='vin'?'vin':'whisky',name:S(r.name),country:S(r.country),region:S(r.region),kind:S(r.kind),color:['Rouge','Blanc','Rosé','Bulles'].includes(r.color)?r.color:'',vintage:S(r.vintage).replace(/\D/g,'').slice(0,4),drink:S(r.drink).replace(/\D/g,'').slice(0,4),details:S(r.details),notes:S(r.notes)};{const pr=Math.round(parseFloat(String(r.price??'').replace(',','.')));if(pr>0&&pr<100000){o.price=pr;o.price2026=pr;o.priceNote='Estimation automatique à l\'ajout'}}
   if(o.notes)o.notes=(r.notes_source==='producteur'?'(IA) ':'(IA, profil typique) ')+o.notes;
   const ids=a=>Array.isArray(a)?a.map(String).filter(id=>all.some(i=>i.id===id&&i.cat===o.cat)):[];
   o.same=ids(r.same);o.similar=ids(r.similar).filter(i=>!o.same.includes(i));
@@ -396,7 +396,7 @@ function openSheet(it,preset){
   editId=it?it.id:null;delArm=false;newBlob=preset?.blob||null;$('#err').textContent='';
   $('#sh-t').textContent=it?'Modifier':'Nouvelle bouteille';
   for(const k of['name','country','region','kind','details','notes','mine','vintage','drink'])$('#f-'+k).value=it?.[k]||preset?.[k]||'';
-  $('#f-price').value=it?.price??'';$('#f-price26').value=it?.price2026??'';evo();$('#f-coll').checked=!!(it?.collection||preset?.collection);
+  $('#f-price').value=it?.price??preset?.price??'';$('#f-price26').value=it?.price2026??preset?.price2026??'';evo();$('#f-coll').checked=!!(it?.collection||preset?.collection);
   if(!it&&cat==='vin'&&!$('#f-country').value)$('#f-country').value='France';
   fColor=it?.color||preset?.color||'Rouge';
   $('#l-name').textContent=cat==='vin'?'Cuvée / château':'Nom';$('#f-name').placeholder=cat==='vin'?'ex. Château Musar':'ex. Caol Ila 12 ans';
