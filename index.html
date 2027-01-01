@@ -51,6 +51,7 @@ main{padding:12px 16px calc(110px + env(safe-area-inset-bottom))}
 #verdict .row button.sec{background:none;color:inherit;border:1px solid currentColor}
 #verdict .shot{display:flex;gap:12px;align-items:center}
 #verdict .shot img{width:74px;height:98px;object-fit:cover;border-radius:10px;flex:none}
+#verdict .pxq{margin:12px 0 4px;padding:12px 0;border-top:1px solid currentColor;border-bottom:1px solid currentColor;font-weight:400}#verdict .pxq .in{display:flex;gap:8px;margin-top:6px}#verdict .pxq input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:17px}#verdict .pxq button{height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--amb);color:#fff;font-weight:600}#verdict .pxr{margin-top:10px;color:var(--ink)}#verdict .pxr li{margin:3px 0}#verdict .pxr a{color:inherit}#verdict .pxv{font-weight:700;margin:8px 0 4px}
 #verdict small{display:block;font-weight:400;opacity:.8;margin-top:4px}
 .cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}
 .cands button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px;font-size:13px;font-weight:500;line-height:1.25;text-align:center}
@@ -158,7 +159,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <p id="lastbk" style="font-size:13px;color:var(--mut);margin:6px 0 0"></p>
   <p style="font-size:13px">Ta cave (whisky et vin) est enregistrée sur cet iPhone. La sauvegarde crée un fichier : choisis « Enregistrer dans Fichiers » → iCloud Drive (ou Google Drive) pour le garder sur le cloud et tout retrouver sur un nouveau téléphone.</p>
   <button class="btn" id="imp">Importer un fichier (ajout de Claude ou sauvegarde)…</button><input id="impf" type="file" accept="application/json,.json" hidden>
-  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 25</p>
+  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 26</p>
   <p id="ocrst"></p>
   <h3 style="margin-top:18px">Remplissage automatique (IA)</h3>
   <p>Avec une clé API (Claude « sk-ant-… » ou Google Gemini « AQ.… »), chaque photo remplit toute la fiche : nom, pays, région ou appellation, type ou couleur, millésime, détails et notes de dégustation. La clé reste uniquement sur cet iPhone. Sans clé, l'appli lit seulement le texte de l'étiquette.</p>
@@ -297,10 +298,10 @@ function ocrScore(it,words,joined){
 
 const MODEL='claude-haiku-5-5',GMODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-latest'];
 const isClaude=k=>/^sk-ant-/.test(k);
-async function callGemini(key,img,text,max=1200,ms=40000){
+async function callGemini(key,img,text,max=1200,ms=40000,search=false){
   let last;for(const m of GMODELS){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
     try{const parts=[];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});parts.push({text});
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:max,temperature:0.2}})});
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],...(search?{tools:[{google_search:{}}]}:{}),generationConfig:{maxOutputTokens:max,temperature:0.2}})});
       if(r.status===404){last=Object.assign(new Error('http'),{status:404});continue}
       if(!r.ok){const e=new Error('http');e.status=r.status;throw e}
       const j=await r.json();return ((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
@@ -336,6 +337,40 @@ N'invente rien d'illisible ou d'inconnu : laisse "" dans ce cas.`;
   o.same=ids(r.same);o.similar=ids(r.similar).filter(i=>!o.same.includes(i));
   return o;
 }
+async function comparePrices(info,here){ // recherche sur internet des prix de la même bouteille ailleurs (Google via Gemini, ou recherche web Claude)
+  const key=await idb.get('apiKey');if(!key)throw Object.assign(new Error('key'),{status:'key'});
+  const what=[info.name,info.vintage,info.details].filter(Boolean).join(' · ');
+  const prompt=`Cherche sur internet le prix de vente actuel en France de cette bouteille : ${what} (${info.cat==='vin'?'vin, 75 cl':'whisky, 70 cl sauf contenance indiquée'}).
+Regarde les enseignes et cavistes français (E.Leclerc, Carrefour, Auchan, Intermarché, V and B, Nicolas, La Maison du Whisky, Whisky.fr, Vinatis, Cdiscount, Amazon.fr, iDealwine…). Même référence exacte, même contenance. Ne garde que des prix vus sur des pages réelles, jamais inventés.
+Réponds UNIQUEMENT avec un objet JSON : {"offres":[{"magasin":"nom","prix":12.5,"url":"https://…"}],"remarque":"une phrase courte"} (6 offres au plus, les moins chères d'abord ; offres vide si tu ne trouves rien).`;
+  let t;
+  if(isClaude(key)){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+    try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:1500,tools:[{type:'web_search_20250305',name:'web_search',max_uses:4}],messages:[{role:'user',content:prompt}]})});
+      if(!r.ok)throw Object.assign(new Error('http'),{status:r.status});t=((await r.json()).content||[]).map(c=>c.text||'').join('')}finally{clearTimeout(tm)}}
+  else t=await callGemini(key,null,prompt,1500,60000,true);
+  const m=t.match(/\{[\s\S]*\}/);if(!m)return {offres:[]};const j=JSON.parse(m[0]);
+  const offres=(Array.isArray(j.offres)?j.offres:[]).map(o=>({magasin:String(o.magasin||'').slice(0,60),prix:+String(o.prix).replace(',','.'),url:/^https?:\/\//.test(o.url||'')?String(o.url):''})).filter(o=>o.magasin&&o.prix>0&&o.prix<100000).sort((a,b)=>a.prix-b.prix).slice(0,6);
+  return {offres,remarque:typeof j.remarque==='string'?j.remarque.slice(0,200):''};
+}
+function priceBlock(){return `<div class="pxq"><b>Prix dans ce magasin</b><div class="in"><input id="px-here" inputmode="decimal" placeholder="ex. 34,90" aria-label="Prix dans ce magasin en euros"><button data-cmp>Comparer ailleurs</button></div><div class="pxr" id="px-res"></div></div>`}
+async function runCompare(){
+  const out=$('#px-res'),here=parseFloat(String($('#px-here').value).replace(',','.'));const info=scanRes?.info;if(!info)return;
+  if(here>0)scanRes.here=Math.round(here*100)/100;
+  if(!navigator.onLine){out.textContent='Pas de connexion : la comparaison se fera quand tu auras du réseau.';return}
+  out.textContent='Recherche des prix sur internet…';
+  let r;try{r=await comparePrices(info,here)}catch(e){out.textContent=e.status==='key'?'Ajoute ta clé IA dans le menu ⋯ pour comparer les prix.':'Recherche impossible pour le moment, réessaie.';return}
+  const f=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' €';
+  const P=r.offres.map(o=>o.prix);
+  if(!P.length){out.innerHTML=`Aucun prix fiable trouvé en ligne.${info.price?` Estimation habituelle : ≈ ${f(info.price)}.`:''}`;return}
+  const med=P.length%2?P[(P.length-1)/2]:(P[P.length/2-1]+P[P.length/2])/2,min=P[0];scanRes.market=Math.round(med);
+  let verdict='';
+  if(here>0){const d=Math.round((here-med)*100)/100,pc=Math.round((here-med)/med*100);
+    verdict=here<=min?`<div class="pxv" style="color:#1f7a3a">Très bon prix : c'est le moins cher trouvé (${f(Math.abs(d))} de moins que le prix courant).</div>`
+      :d<=0?`<div class="pxv" style="color:#1f7a3a">Bon prix : ${f(Math.abs(d))} de moins que le prix courant (${f(med)}).</div>`
+      :pc<=10?`<div class="pxv">Prix correct : ${f(d)} de plus que le prix courant (+${pc} %). Moins cher trouvé : ${f(min)}.</div>`
+      :`<div class="pxv" style="color:#b3261e">Plus cher qu'ailleurs : +${f(d)} (+${pc} %). Moins cher trouvé : ${f(min)}.</div>`}
+  out.innerHTML=verdict+`<div>Ailleurs (prix courant ≈ ${f(med)}) :</div><ul style="margin:4px 0;padding-left:18px">`+r.offres.map(o=>`<li>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.magasin)}</a>`:esc(o.magasin)} : <b>${f(o.prix)}</b></li>`).join('')+'</ul>'+(r.remarque?`<small>${esc(r.remarque)}</small>`:'')+'<small>Prix trouvés en ligne à l\'instant, livraison non comprise.</small>';
+}
 async function scanAI(file){
   const show=await shrink(file,900),url=URL.createObjectURL(show);
   scanRes={blob:show,url};$('#q').value='';render();window.scrollTo({top:0});
@@ -353,6 +388,7 @@ async function scanAI(file){
   else if(r.same.length){v.className='maybe';v.innerHTML=head+'Déjà connue, mais pas en cave :'+cands(r.same)+addRow}
   else if(r.similar.length){v.className='maybe';v.innerHTML=head+(cat==='vin'?'Pas celui-ci, mais tu as le même domaine (autre cuvée ou millésime) :':'Pas celle-ci, mais tu as la même marque :')+cands(r.similar)+addRow}
   else{v.className='no';v.innerHTML=head+'Pas dans ta cave.'+addRow}
+  {const rows=v.querySelectorAll(':scope > .row');const last=rows[rows.length-1];if(last)last.insertAdjacentHTML('beforebegin',priceBlock());else v.insertAdjacentHTML('beforeend',priceBlock())}setTimeout(()=>{try{$('#px-here').focus()}catch(e){}},300);
   return {ok:true};
 }
 async function scan(file){
@@ -559,8 +595,10 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)ope
 $('#verdict').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.new)openSheet(null,{name:$('#q').value.trim(),status:t.dataset.new});
   else if(t.dataset.open)openSheet(byId(t.dataset.open));
-  else if(t.dataset.add)openSheet(null,{...(scanRes?.info||{}),status:t.dataset.add,blob:scanRes?.blob});
+  else if('cmp' in t.dataset)runCompare();
+  else if(t.dataset.add){const h=parseFloat(String($('#px-here')?.value||'').replace(',','.'));const pr={};if(h>0){pr.price2026=Math.round(h*100)/100;pr.price=scanRes?.market||pr.price2026;pr.priceNote=scanRes?.market?'Prix courant trouvé en ligne à l\'achat':'Prix payé'}openSheet(null,{...(scanRes?.info||{}),...pr,status:t.dataset.add,blob:scanRes?.blob})}
   else if('reset' in t.dataset){scanRes=null;render()}});
+$('#verdict').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='px-here'){e.preventDefault();runCompare()}});
 $('#add').addEventListener('click',()=>openSheet(null));
 $('#cancel').addEventListener('click',close);
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)close()}));
