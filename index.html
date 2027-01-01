@@ -137,7 +137,8 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <label for="f-name" id="l-name">Nom</label><input id="f-name">
   <div class="vin-only"><label>Couleur</label><div class="seg" id="f-color"><button type="button" data-v="Rouge">Rouge</button><button type="button" data-v="Blanc">Blanc</button><button type="button" data-v="Rosé">Rosé</button><button type="button" data-v="Bulles">Bulles</button></div></div>
   <label for="f-region" id="l-region">Région / distillerie</label><input id="f-region" list="dl-r">
-  <div class="vin-only two"><div><label for="f-vintage">Millésime</label><input id="f-vintage" inputmode="numeric" maxlength="4" placeholder="2019"></div><div><label for="f-drink">À boire avant</label><input id="f-drink" inputmode="numeric" maxlength="4" placeholder="2030"></div></div>
+  <div class="vin-only two"><div><label for="f-vintage">Millésime</label><input id="f-vintage" inputmode="numeric" maxlength="4" placeholder="2019"></div><div><label for="f-drink">Buvable jusqu'en</label><input id="f-drink" inputmode="numeric" maxlength="4" placeholder="2030"></div></div>
+  <div class="vin-only"><label class="ck" style="margin-top:10px;color:var(--ink)"><input type="checkbox" id="f-coll"> Collection : à garder, plus à boire</label></div>
   <label for="f-country">Pays</label><input id="f-country" list="dl-c">
   <div class="wh-only"><label for="f-kind">Type</label><input id="f-kind" list="dl-k" placeholder="Single malt, blended…"></div>
   <label for="f-details">Détails (fût, degré…)</label><textarea id="f-details" rows="2"></textarea>
@@ -157,7 +158,7 @@ body:not(.vin) .vin-only,body.vin .wh-only{display:none}
   <p id="lastbk" style="font-size:13px;color:var(--mut);margin:6px 0 0"></p>
   <p style="font-size:13px">Ta cave (whisky et vin) est enregistrée sur cet iPhone. La sauvegarde crée un fichier : choisis « Enregistrer dans Fichiers » → iCloud Drive (ou Google Drive) pour le garder sur le cloud et tout retrouver sur un nouveau téléphone.</p>
   <button class="btn" id="imp">Importer un fichier (ajout de Claude ou sauvegarde)…</button><input id="impf" type="file" accept="application/json,.json" hidden>
-  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 20</p>
+  <p style="font-size:12px;color:var(--mut);margin:14px 0 0;text-align:center">Version 22</p>
   <p id="ocrst"></p>
   <h3 style="margin-top:18px">Remplissage automatique (IA)</h3>
   <p>Avec une clé API (Claude « sk-ant-… » ou Google Gemini « AQ.… »), chaque photo remplit toute la fiche : nom, pays, région ou appellation, type ou couleur, millésime, détails et notes de dégustation. La clé reste uniquement sur cet iPhone. Sans clé, l'appli lit seulement le texte de l'étiquette.</p>
@@ -197,7 +198,7 @@ const img=it=>{const u=photoUrl(it);return u?`<img src="${esc(u)}" alt="" loadin
 const byId=id=>all.find(i=>i.id===id);
 const grp=i=>cat==='vin'?(i.color||'Autre'):(i.country||'Autre');
 const yr=new Date().getFullYear();
-const hay=it=>norm([it.name,it.country,it.region,it.kind,it.color,it.vintage,it.details,it.notes,it.mine].join(' '));
+const hay=it=>norm([it.collection?'collection':'',it.name,it.country,it.region,it.kind,it.color,it.vintage,it.details,it.notes,it.mine].join(' '));
 const matches=(it,q)=>!q||q.split(' ').every(t=>hay(it).includes(t));
 const stLabel=it=>(it.status||'cave')==='fini'?'finie':(it.status==='envie'?'en envie':'');
 
@@ -233,7 +234,7 @@ function render(){
   const g={};shown.forEach(i=>{(g[grp(i)]??=[]).push(i)});
   const keys=Object.keys(g).sort((a,b)=>g[b].length-g[a].length||a.localeCompare(b,'fr'));
   $('#list').innerHTML=keys.map(k=>`<h2>${esc(k)} <small>${g[k].length}</small></h2>`+g[k].sort((a,b)=>String(a.name).localeCompare(b.name,'fr')).map(i=>{
-    const s=i.status||'cave',dr=+i.drink,sub=(cat==='vin'?[i.vintage,i.region,i.details]:[i.region,i.kind,i.details]).filter(Boolean).map(esc).join(' · ')+(cat==='vin'&&dr&&s==='cave'?` · <span class="drink">${dr<=yr?'à boire !':'avant '+dr}</span>`:'');
+    const s=i.status||'cave',dr=+i.drink,sub=(cat==='vin'?[i.vintage,i.region,i.details]:[i.region,i.kind,i.details]).filter(Boolean).map(esc).join(' · ')+(cat==='vin'&&s==='cave'?(i.collection?' · <span class="drink">collection</span>':dr?` · <span class="drink">${dr<=yr?'à boire !':'jusqu\'en '+dr}</span>`:''):'');
     return `<button class="it ${s}" data-id="${esc(i.id)}">${img(i)}<div class="t"><b>${esc(i.name)}</b><span>${sub}</span></div><div class="q">${s==='fini'?'finie':s==='envie'?'envie':'×'+(+i.qty||1)}</div></button>`}).join('')).join('');
   $('#msg').textContent=(!shown.length&&!q)?(items.length?'Rien dans ce filtre.':(cat==='vin'?'Pas encore de vin : ajoute ta première bouteille ou photographie-la.':'Pas encore de whisky : ajoute ta première bouteille.')):'';
   $('#dl-c').innerHTML=[...new Set(items.map(i=>i.country).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
@@ -395,7 +396,7 @@ function openSheet(it,preset){
   editId=it?it.id:null;delArm=false;newBlob=preset?.blob||null;$('#err').textContent='';
   $('#sh-t').textContent=it?'Modifier':'Nouvelle bouteille';
   for(const k of['name','country','region','kind','details','notes','mine','vintage','drink'])$('#f-'+k).value=it?.[k]||preset?.[k]||'';
-  $('#f-price').value=it?.price??'';
+  $('#f-price').value=it?.price??'';$('#f-coll').checked=!!(it?.collection||preset?.collection);
   if(!it&&cat==='vin'&&!$('#f-country').value)$('#f-country').value='France';
   fColor=it?.color||preset?.color||'Rouge';
   $('#l-name').textContent=cat==='vin'?'Cuvée / château':'Nom';$('#f-name').placeholder=cat==='vin'?'ex. Château Musar':'ex. Caol Ila 12 ans';
@@ -414,11 +415,11 @@ async function save(e){
   const name=$('#f-name').value.trim();if(!name){$('#err').textContent='Donne au moins un nom.';return}
   const old=byId(editId)||{};
   const d={...old,id:old.id||('b'+Date.now().toString(36)),name,country:$('#f-country').value.trim(),region:$('#f-region').value.trim(),kind:$('#f-kind').value.trim(),details:$('#f-details').value.trim(),notes:$('#f-notes').value.trim(),mine:$('#f-mine').value.trim(),qty:fQty,status:fStatus,cat:old.cat||cat,added:old.added||today()};
-  if(d.notes!==(old.notes||''))d.notesEdited=true;
+  if(d.notes!==(old.notes||''))d.notesEdited=true;if(old.id&&fQty!==(+old.qty||1))d.qtyEdited=true;
   const num=v=>{const n=parseFloat(String(v).replace(',','.').replace(/[^\d.]/g,''));return isFinite(n)&&n>0?Math.round(n*100)/100:''};
   delete d.paid;d.price=num($('#f-price').value);
   if(d.price!==(old.price??''))d.priceEdited=true;
-  if(d.cat==='vin'){d.color=fColor;d.vintage=$('#f-vintage').value.replace(/\D/g,'').slice(0,4);d.drink=$('#f-drink').value.replace(/\D/g,'').slice(0,4)}
+  if(d.cat==='vin'){d.color=fColor;d.vintage=$('#f-vintage').value.replace(/\D/g,'').slice(0,4);d.drink=$('#f-drink').value.replace(/\D/g,'').slice(0,4);d.collection=$('#f-coll').checked;if(d.drink!==(old.drink||'')||d.collection!==!!old.collection)d.drinkEdited=true}
   if(newBlob){d.blob=newBlob;d.photo='';d.sig=await sigOf(newBlob)}
   try{await idb.put(d);close();$('#q').value='';scanRes=null;await load()}catch(x){$('#err').textContent='Enregistrement impossible (stockage plein ?).'}
 }
@@ -465,16 +466,19 @@ async function importFile(f){
       if(add.length)await idb.putAll(add);await load();
       $('#mmsg').textContent=`${add.length} bouteille${add.length>1?'s':''} ajoutée${add.length>1?'s':''}`+(skip?` (${skip} déjà présente${skip>1?'s':''}, ignorée${skip>1?'s':''})`:'')+'.';return}
     if(j.app==='ma-cave-maj'&&Array.isArray(j.items)){ // fichier unique : ajoute les bouteilles manquantes, met à jour photos et prix (sans écraser un prix modifié par toi)
-      const byId=new Map(all.map(i=>[i.id,i])),put=[];let nAdd=0,nPh=0,nPx=0,kept=0;
+      const byId=new Map(all.map(i=>[i.id,i])),put=[];let nAdd=0,nPh=0,nPx=0,kept=0,nDr=0;
       const toBlob=async v=>typeof v==='string'&&v.startsWith('data:image/')?await (await fetch(v)).blob():null;
       for(const o of j.items){if(!o||typeof o.id!=='string')continue;let it=byId.get(o.id);
         if(!it){if(!o.name)continue;it={...o,cat:o.cat==='vin'?'vin':'whisky',status:o.status||'cave',qty:+o.qty||1,added:o.added||today()};delete it.sig;
           const bl=await toBlob(o.blob);if(bl)it.blob=bl;else delete it.blob;put.push(it);nAdd++;continue}
         let ch=false;const bl=await toBlob(o.blob);if(bl){it.blob=bl;it.photo='';delete it.sig;nPh++;ch=true}
+        if(+o.qty>0&&!it.qtyEdited&&+o.qty!==(+it.qty||1)){it.qty=+o.qty;ch=true}
+        if(o.cat==='vin'&&o.notes&&!it.notesEdited&&o.notes!==it.notes){it.notes=o.notes;ch=true}
+        if(o.drink!==undefined||o.collection!==undefined){if(!it.drinkEdited){if(o.drink!==undefined)it.drink=o.drink;if(o.collection!==undefined)it.collection=!!o.collection;nDr++;ch=true}}
         if(o.price!==undefined){if(it.priceEdited)kept++;else{it.price=o.price;if(o.priceNote)it.priceNote=o.priceNote;nPx++;ch=true}}
         if(ch)put.push(it)}
       if(put.length)await idb.putAll(put);await load();
-      $('#mmsg').textContent=`Mise à jour faite : ${nAdd} bouteille(s) ajoutée(s), ${nPh} photo(s), ${nPx} prix`+(kept?` (${kept} prix gardé(s) car modifié(s) par toi)`:'')+'.';return}
+      $('#mmsg').textContent=`Mise à jour faite : ${nAdd} bouteille(s) ajoutée(s), ${nPh} photo(s), ${nPx} prix`+(nDr?`, ${nDr} date(s) de garde`:'')+(kept?` (${kept} prix gardé(s) car modifié(s) par toi)`:'')+'.';return}
     if(j.app==='ma-cave-photos'&&Array.isArray(j.items)){
       const byId=new Map(all.map(i=>[i.id,i])),upd=[];let miss=0;
       for(const o of j.items){const it=o&&byId.get(o.id);if(!it||typeof o.blob!=='string'||!o.blob.startsWith('data:image/')){miss++;continue}
@@ -504,7 +508,7 @@ function carte(){
   const tot=px&&totB?`<div class="cs">Valeur estimée de la cave : ≈ ${eur(Math.round(totB))}${nP?` (${nP} sans prix)`:''}</div>`+(totAll>totB?`<div class="cs">Toutes caves (whisky + vin) : ≈ ${eur(Math.round(totAll))}</div>`:''):'';
   $('#cBody').innerHTML=`<header><h1 class="ct">${title}</h1><div class="cs">${list.length} référence${list.length>1?'s':''}</div>${tot}<div class="orn"></div></header>`+
    keys.map(k=>`<h4>${esc(vin&&k!=='Autre'?(k==='Bulles'?'Bulles':k+'s'):k)}</h4>`+g[k].sort((a,b)=>vin?String(a.region).localeCompare(b.region,'fr')||String(a.name).localeCompare(b.name,'fr'):String(a.name).localeCompare(b.name,'fr')).map(i=>{
-     const sub=(vin?[i.region,i.vintage,i.details]:[i.region,i.kind,i.details]).filter(Boolean).map(esc).join(' · ');
+     const sub=(vin?[i.region,i.vintage,i.details,i.collection?'collection':i.drink?'buvable jusqu\'en '+i.drink:'']:[i.region,i.kind,i.details]).filter(Boolean).map(esc).join(' · ');
      return `<div class="e">${ph&&photoUrl(i)?`<img src="${esc(photoUrl(i))}" alt="">`:''}<div><b>${esc(i.name)}</b>${sub?`<span>${sub}</span>`:''}${nt&&i.notes?`<p class="n">${esc(i.notes)}</p>`:''}${nt&&i.mine?`<p class="m"><em>Mon avis :</em> ${esc(i.mine)}</p>`:''}${px?pline(i):''}${i.status==='envie'?'<span class="w">à venir</span>':''}</div></div>`}).join('')).join('')+
    `<div class="foot">Ma cave · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div>`;
   return{title,list,keys,g,vin};
